@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>PenPencil CMS — SoftPrep Admin Studio (Desktop & Mobile)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231E1E1D'/%3E%3Cpath d='M9 22l3-9 9-6 2 2-6 9-8 4z' fill='%23EB5234'/%3E%3C/svg%3E" />
+  <script>
+    (function () {
+      var mode = 'system';
+      try { mode = localStorage.getItem('softprep_admin_theme') || 'system'; } catch (e) {}
+      var sysDark = false;
+      try { sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) {}
+      var dark = mode === 'dark' || (mode === 'system' && sysDark);
+      var r = document.documentElement;
+      r.classList.toggle('theme-dark', dark);
+      r.classList.toggle('theme-light', !dark);
+    })();
+  </script>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root, html.theme-light {
+      --bg: #E7E5E0; --surface: #EAE8E3; --elevated: #F0EEE9; --recessed: #DDDAD4;
+      --hi: rgba(255,255,255,0.92); --sh: rgba(192,188,179,0.68);
+      --in-hi: rgba(255,255,255,0.92); --in-sh: rgba(182,177,167,0.74);
+      --text: #1E1E1D; --text-2: #62605B; --muted: #8B8882;
+      --accent: #EB5234; --accent-soft: rgba(235,82,52,0.12);
+      --success: #259467; --success-soft: rgba(37,148,103,0.13);
+      --warning: #D18424; --warning-soft: rgba(209,132,36,0.14);
+      --divider: rgba(170,166,158,0.35); --border: rgba(255,255,255,0.52);
+      color-scheme: light;
+    }
+    html.theme-dark {
+      --bg: #181A1E; --surface: #1D1F24; --elevated: #24272D; --recessed: #131418;
+      --hi: rgba(48,52,60,0.45); --sh: rgba(8,9,12,0.90);
+      --in-hi: rgba(48,52,60,0.40); --in-sh: rgba(7,8,11,0.94);
+      --text: #F4F4F6; --text-2: #ACB0BA; --muted: #858A96;
+      --accent: #EF5A3C; --accent-soft: rgba(239,90,60,0.17);
+      --success: #42BA88; --success-soft: rgba(66,186,136,0.16);
+      --warning: #EBA84E; --warning-soft: rgba(235,168,78,0.16);
+      --divider: rgba(255,255,255,0.08); --border: rgba(255,255,255,0.075);
+      color-scheme: dark;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not(.theme-light) {
+        --bg: #181A1E; --surface: #1D1F24; --elevated: #24272D; --recessed: #131418;
+        --hi: rgba(48,52,60,0.45); --sh: rgba(8,9,12,0.90);
+        --in-hi: rgba(48,52,60,0.40); --in-sh: rgba(7,8,11,0.94);
+        --text: #F4F4F6; --text-2: #ACB0BA; --muted: #858A96;
+        --accent: #EF5A3C; --accent-soft: rgba(239,90,60,0.17);
+        --success: #42BA88; --success-soft: rgba(66,186,136,0.16);
+        --warning: #EBA84E; --warning-soft: rgba(235,168,78,0.16);
+        --divider: rgba(255,255,255,0.08); --border: rgba(255,255,255,0.075);
+        color-scheme: dark;
+      }
+    }
+    .hidden { display: none; }
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif; transition: background-color 0.3s ease, color 0.3s ease; overflow-x: hidden; }
+    .soft-card { background: var(--surface); border: 1px solid var(--border); box-shadow: -5px -5px 14px var(--hi), 6px 6px 15px var(--sh); transition: background 0.28s, box-shadow 0.24s, border-color 0.28s; }
+    .soft-raised { background: var(--elevated); border: 1px solid var(--border); box-shadow: -3px -3px 9px var(--hi), 4px 4px 10px var(--sh); transition: transform 0.16s cubic-bezier(.22,1,.36,1), background 0.24s, box-shadow 0.22s; }
+    .soft-tap:active { transform: scale(0.96); }
+    .soft-well { background: var(--recessed); box-shadow: inset 3px 3px 7px var(--in-sh), inset -3px -3px 7px var(--in-hi); }
+    .soft-input { background: var(--surface); box-shadow: inset 3px 3px 7px var(--in-sh), inset -3px -3px 7px var(--in-hi); }
+    .soft-btn-circle { background: var(--elevated); border: 1px solid var(--border); box-shadow: -3px -3px 9px var(--hi), 4px 4px 10px var(--sh); transition: transform 0.14s cubic-bezier(.22,1,.36,1); }
+    .soft-btn-circle:active { transform: scale(0.92); }
+    .main-text { color: var(--text); } .sub-text { color: var(--text-2); } .muted-text { color: var(--muted); }
+    .accent-text { color: var(--accent); } .success-text { color: var(--success); } .warning-text { color: var(--warning); }
+    .divider-line { border-color: var(--divider); }
+    @keyframes popIn { from { opacity: 0.25; transform: translateY(8px) scale(0.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .pop-in { animation: popIn 0.28s cubic-bezier(.22,1,.36,1) forwards; }
+    @keyframes themePop { 0% { transform: scale(0.86) rotate(-18deg); } 65% { transform: scale(1.08) rotate(6deg); } 100% { transform: scale(1) rotate(0); } }
+    .theme-pop { animation: themePop 0.34s cubic-bezier(.22,1,.36,1) forwards; }
+    ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+    ::view-transition-old(root) { z-index: 1; }
+    ::view-transition-new(root) { z-index: 9999; }
+    .no-sb::-webkit-scrollbar { display: none; } .no-sb { scrollbar-width: none; }
+    .soft-switch { width: 46px; height: 26px; border-radius: 99px; padding: 3px; display: flex; align-items: center; cursor: pointer; background: var(--recessed); box-shadow: inset 2.5px 2.5px 6px var(--in-sh), inset -2.5px -2.5px 6px var(--in-hi); flex-shrink: 0; }
+    .soft-switch .knob { width: 20px; height: 20px; border-radius: 99px; background: var(--elevated); box-shadow: -2px -2px 5px var(--hi), 2px 2px 6px var(--sh); transition: transform 0.28s cubic-bezier(.22,1,.36,1), background 0.25s; }
+    .soft-switch.on .knob { transform: translateX(20px); background: var(--accent); }
+
+    /* Responsive Desktop SaaS Layout */
+    #desk-sidebar { display: none; }
+    #mob-header, #mob-tabs { display: flex; }
+    #studio-shell { display: block; width: 100%; max-width: 680px; margin: 0 auto; padding: 18px 16px 64px; }
+    #desk-topbar { display: none; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .desk-2col { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .desk-cards { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .reports-table-wrap { display: none; }
+    .reports-cards-wrap { display: flex; flex-direction: column; gap: 10px; }
+    .gate-wrap { display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+    .gate-grid { width: 100%; max-width: 400px; }
+    .gate-brand-panel { display: none; }
+
+    @media (min-width: 1024px) {
+      #desk-sidebar {
+        display: flex;
+        flex-direction: column;
+        width: 264px;
+        flex-shrink: 0;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        padding: 22px 18px;
+        border-right: 1px solid var(--divider);
+        background: var(--surface);
+      }
+      #mob-header, #mob-tabs { display: none !important; }
+      #studio-shell {
+        display: flex;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+      }
+      #studio-main {
+        flex: 1;
+        min-width: 0;
+        padding: 26px 34px 56px;
+        max-width: 1400px;
+      }
+      #desk-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 22px;
+      }
+      .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+      .desk-2col { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+      .desk-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+      .reports-table-wrap { display: block; }
+      .reports-cards-wrap { display: none; }
+      .gate-grid { max-width: 880px; display: grid; grid-template-columns: 1.05fr 1fr; gap: 28px; align-items: center; }
+      .gate-brand-panel { display: flex; flex-direction: column; gap: 18px; padding: 12px; }
+    }
+    @media (min-width: 1380px) {
+      .desk-pub-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ADMIN LOGIN GATE (Desktop Split View + Mobile Centered) -->
+  <div id="gate" class="gate-wrap pop-in">
+    <div class="gate-grid">
+      <!-- Desktop Brand Panel -->
+      <div class="gate-brand-panel">
+        <div class="flex items-center gap-3">
+          <span class="w-11 h-11 rounded-[15px] flex items-center justify-center text-white font-extrabold text-[15px]" style="background:var(--accent)">PP</span>
+          <div>
+            <div class="text-[20px] font-extrabold tracking-tight main-text">PenPencil CMS</div>
+            <div class="text-[12px] muted-text">SoftPrep Educator Workstation · Desktop & Mobile</div>
+          </div>
+        </div>
+        <h2 class="text-[32px] font-extrabold tracking-tight main-text leading-[1.15]">Upload tests, inspect diagrams & proctor live exams.</h2>
+        <p class="text-[14px] sub-text leading-relaxed">Built separately from the Student app so faculty & reviewers manage `.ZIP` photo packs, `.XLSX` Excel sheets, schedules, and anti-cheat rules from any desktop monitor or phone.</p>
+        <div class="grid grid-cols-2 gap-3 pt-2">
+          <div class="soft-card rounded-[22px] p-4"><div class="text-[18px] font-extrabold accent-text">.ZIP / .XLSX</div><div class="text-[11.5px] muted-text mt-0.5">Auto-pairs q1.png & keys</div></div>
+          <div class="soft-card rounded-[22px] p-4"><div class="text-[18px] font-extrabold success-text">Live Sync</div><div class="text-[11.5px] muted-text mt-0.5">Bun + Hono SQLite API</div></div>
+        </div>
+      </div>
+
+      <!-- Sign In Card -->
+      <div class="w-full">
+        <div class="flex items-center justify-between mb-5 lg:justify-end">
+          <div class="flex items-center gap-2 lg:hidden">
+            <span class="w-8 h-8 rounded-[11px] flex items-center justify-center text-white font-extrabold text-[12px]" style="background:var(--accent)">PP</span>
+            <div>
+              <div class="text-[13.5px] font-extrabold leading-none main-text">PenPencil CMS</div>
+              <div class="text-[10.5px] muted-text leading-tight">Admin Studio</div>
+            </div>
+          </div>
+          <button onclick="toggleTheme(event)" class="soft-well w-[56px] h-[28px] rounded-full p-[3px] flex items-center cursor-pointer" aria-label="Toggle theme"><span id="knob-gate" class="soft-raised w-[22px] h-[22px] rounded-full flex items-center justify-center transition-transform duration-300"></span></button>
+        </div>
+
+        <div class="soft-card rounded-[34px] p-6 sm:p-7 text-center space-y-4">
+          <div class="soft-well w-16 h-16 rounded-full mx-auto flex items-center justify-center">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <div>
+            <h1 class="text-[22px] font-extrabold tracking-tight main-text">Studio Sign In</h1>
+            <p class="text-[12px] muted-text mt-0.5">Role-Based Access · Demo PIN: 2027</p>
+          </div>
+          <div class="soft-well p-1 rounded-full flex items-center text-[11.5px]">
+            <button onclick="setRole('Super Admin')" data-r="Super Admin" class="rb flex-1 py-1.5 rounded-full font-bold cursor-pointer">Super Admin</button>
+            <button onclick="setRole('Faculty')" data-r="Faculty" class="rb flex-1 py-1.5 rounded-full font-bold cursor-pointer">Faculty</button>
+            <button onclick="setRole('Reviewer')" data-r="Reviewer" class="rb flex-1 py-1.5 rounded-full font-bold cursor-pointer">Reviewer</button>
+          </div>
+          <div class="space-y-2.5 text-left">
+            <div class="soft-input rounded-full px-4 py-2.5">
+              <div class="text-[10px] muted-text">Email</div>
+              <input id="adm-email" type="email" value="admin@softprep.in" class="w-full bg-transparent outline-none text-[13.5px] font-bold main-text" />
+            </div>
+            <div class="soft-input rounded-full px-4 py-2.5">
+              <div class="text-[10px] muted-text">Security PIN</div>
+              <input id="adm-pin" type="password" value="2027" maxlength="6" onkeydown="if(event.key==='Enter')loginAdmin()" class="w-full bg-transparent outline-none text-[14px] font-extrabold main-text tracking-[0.25em]" />
+            </div>
+          </div>
+          <button onclick="loginAdmin()" class="w-full py-3.5 rounded-full text-[13.5px] font-extrabold text-white cursor-pointer soft-tap" style="background:var(--accent);box-shadow:0 8px 20px rgba(235,82,52,0.3)">Unlock PenPencil CMS →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STUDIO WORKSPACE (Desktop Sidebar + Spacious Grid / Mobile Compact) -->
+  <div id="studio" class="hidden pop-in">
+    <div id="studio-shell">
+      <!-- DESKTOP PERSISTENT SIDEBAR -->
+      <aside id="desk-sidebar">
+        <div class="flex items-center gap-3 px-1 mb-6">
+          <span class="w-10 h-10 rounded-[14px] flex items-center justify-center text-white font-extrabold text-[14px] shrink-0" style="background:var(--accent)">PP</span>
+          <div class="min-w-0">
+            <div class="text-[16px] font-extrabold tracking-tight main-text leading-tight">PenPencil CMS</div>
+            <span id="role-badge-desk" class="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[9.5px] font-extrabold accent-text" style="background:var(--accent-soft)">Super Admin</span>
+          </div>
+        </div>
+
+        <nav class="space-y-1.5 flex-1">
+          <button onclick="setTab('import')" data-t="import" class="dnav w-full px-3.5 py-2.5 rounded-[16px] flex items-center gap-3 text-[13px] cursor-pointer text-left"></button>
+          <button onclick="setTab('review')" data-t="review" class="dnav w-full px-3.5 py-2.5 rounded-[16px] flex items-center gap-3 text-[13px] cursor-pointer text-left"></button>
+          <button onclick="setTab('policy')" data-t="policy" class="dnav w-full px-3.5 py-2.5 rounded-[16px] flex items-center gap-3 text-[13px] cursor-pointer text-left"></button>
+          <button onclick="setTab('reports')" data-t="reports" class="dnav w-full px-3.5 py-2.5 rounded-[16px] flex items-center gap-3 text-[13px] cursor-pointer text-left"></button>
+          <button onclick="setTab('manage')" data-t="manage" class="dnav w-full px-3.5 py-2.5 rounded-[16px] flex items-center gap-3 text-[13px] cursor-pointer text-left"></button>
+        </nav>
+
+        <div class="space-y-3 pt-4 border-t divider-line">
+          <div id="sync-status-desk" class="soft-well rounded-[14px] px-3 py-2 flex items-center gap-2 text-[11px] font-bold sub-text">
+            <span class="w-2 h-2 rounded-full" style="background:var(--success)"></span>
+            <span>Ready to sync</span>
+          </div>
+          <div class="soft-well h-[36px] rounded-full p-0.5 flex items-center text-[10.5px]">
+            <button onclick="setThemeMode('system', event)" data-tm="system" class="tmbtn flex-1 h-full rounded-full cursor-pointer font-bold">Auto</button>
+            <button onclick="setThemeMode('light', event)" data-tm="light" class="tmbtn flex-1 h-full rounded-full cursor-pointer font-bold">Light</button>
+            <button onclick="setThemeMode('dark', event)" data-tm="dark" class="tmbtn flex-1 h-full rounded-full cursor-pointer font-bold">Dark</button>
+          </div>
+          <div class="flex gap-2">
+            <a href="/" class="flex-1 soft-raised soft-tap py-2 rounded-full text-[11.5px] font-bold main-text text-center no-underline" id="open-student-link">Student App ↗</a>
+            <button onclick="logoutAdmin()" class="soft-raised soft-tap px-3 py-2 rounded-full text-[11.5px] font-bold accent-text cursor-pointer" title="Lock CMS">Lock</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN WORKSPACE -->
+      <main id="studio-main" class="space-y-5">
+        <!-- Mobile Header -->
+        <header id="mob-header" class="items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-10 h-10 rounded-[14px] flex items-center justify-center text-white font-extrabold text-[14px] shrink-0" style="background:var(--accent)">PP</span>
+            <div class="min-w-0">
+              <h1 class="text-[18px] font-extrabold tracking-tight main-text leading-tight">PenPencil CMS</h1>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <span id="role-badge-mob" class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold accent-text shrink-0" style="background:var(--accent-soft)">Super Admin</span>
+                <span class="text-[10.5px] muted-text truncate">Live sync</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="toggleTheme(event)" class="soft-well w-[52px] h-[28px] rounded-full p-[3px] flex items-center cursor-pointer" aria-label="Toggle theme"><span id="knob-app" class="soft-raised w-[22px] h-[22px] rounded-full flex items-center justify-center transition-transform duration-300"></span></button>
+            <button onclick="logoutAdmin()" class="soft-btn-circle w-9 h-9 rounded-full flex items-center justify-center main-text cursor-pointer" title="Lock">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Desktop Top Bar -->
+        <div id="desk-topbar">
+          <div>
+            <h1 id="desk-title" class="text-[24px] font-extrabold tracking-tight main-text leading-tight">Bulk Import Studio</h1>
+            <p id="desk-sub" class="text-[13px] muted-text mt-0.5">Upload .ZIP photo packs, .XLSX Excel sheets, or CSV question banks</p>
+          </div>
+          <div id="desk-actions" class="flex items-center gap-2.5 shrink-0"></div>
+        </div>
+
+        <!-- KPI Strip (3-col mobile, 4-col desktop) -->
+        <div id="kpis" class="kpi-grid text-center"></div>
+
+        <!-- Mobile Pill Tabs -->
+        <div id="mob-tabs" class="soft-well h-[44px] rounded-full p-1 items-center overflow-x-auto no-sb gap-0.5">
+          <button onclick="setTab('import')" data-t="import" class="stab flex-1 h-full rounded-full text-[11px] cursor-pointer whitespace-nowrap px-2">Import</button>
+          <button onclick="setTab('review')" data-t="review" class="stab flex-1 h-full rounded-full text-[11px] cursor-pointer whitespace-nowrap px-2">Review (0)</button>
+          <button onclick="setTab('policy')" data-t="policy" class="stab flex-1 h-full rounded-full text-[11px] cursor-pointer whitespace-nowrap px-2">Proctor</button>
+          <button onclick="setTab('reports')" data-t="reports" class="stab flex-1 h-full rounded-full text-[11px] cursor-pointer whitespace-nowrap px-2">Reports</button>
+          <button onclick="setTab('manage')" data-t="manage" class="stab flex-1 h-full rounded-full text-[11px] cursor-pointer whitespace-nowrap px-2">Live</button>
+        </div>
+
+        <div id="panel" class="space-y-4"></div>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 soft-card rounded-full px-4 py-2 text-[12.5px] font-bold main-text" style="z-index: 999;"></div>
+
+  <script>
+    const TESTS_KEY = 'softprep_published_tests';
+    const POLICY_KEY = 'softprep_proctor_policy';
+    const ANNOUNCE_KEY = 'softprep_announcement';
+    const FLAGS_KEY = 'softprep_flagged_students';
+    const MATH_SYMS = ['∫','∑','√','x²','α','β','θ','π','Δ','→','≤','≥','≠','ε₀','Ω','μ'];
+
+    const NAV_META = [
+      ['import', 'Import Bulk', 'Bulk Import Studio', 'Upload .ZIP photo packs, .XLSX Excel sheets, or CSV banks', '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>'],
+      ['review', 'Review Drafts', 'Review & Answer Key', 'Edit question text, diagrams, math symbols & A–D answers', '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>'],
+      ['policy', 'Proctoring', 'Anti-Cheat & Rules', 'Control fullscreen, screenshot locks, shuffle & warning limits', '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>'],
+      ['reports', 'Reports & Broadcast', 'Flagged Reports & Broadcast', 'Live student announcements and proctoring integrity table', '<path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/>'],
+      ['manage', 'Published Tests', 'Published Test Catalog', 'Manage live, scheduled, and draft tests synced to Student App', '<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>'],
+    ];
+
+    const _mem = {};
+    function safeGet(k, fb = null) { try { const v = localStorage.getItem(k); return v !== null ? v : (k in _mem ? _mem[k] : fb); } catch { return k in _mem ? _mem[k] : fb; } }
+    function safeSet(k, v) { const s = String(v); _mem[k] = s; try { localStorage.setItem(k, s); } catch {} }
+    function loadJson(k, fb) { try { const v = JSON.parse(safeGet(k, 'null')); return v ?? fb; } catch { return fb; } }
+    function saveJson(k, v) { safeSet(k, JSON.stringify(v)); }
+    function getSysDark() { try { return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); } catch { return false; } }
+    function haptic(ms = 12) { try { navigator.vibrate && navigator.vibrate(ms); } catch {} }
+
+    let themeMode = safeGet('softprep_admin_theme', 'system');
+    let isDark = themeMode === 'dark' || (themeMode === 'system' && getSysDark());
+    let role = 'Super Admin';
+    let tab = 'import';
+    let statusMsg = '';
+    let apiOnline = false;
+    let meta = { title: 'Physics & Maths Photo Mock #01', exam: 'jee', cat: 'full', desc: 'Timed CBT exam based on latest pattern.', mins: 15, marks: 4, neg: 1, schedule: '2026-12-27T10:00', status: 'Live' };
+    let drafts = [];
+    let published = loadJson(TESTS_KEY, []);
+    let policy = loadJson(POLICY_KEY, { autoFullscreen: true, blockScreenshots: true, tabSwitchLimit: 3, watermark: true, disableCopy: true, shuffleQuestions: true });
+    let announcement = safeGet(ANNOUNCE_KEY, 'Sunday 10 AM · All India Live Test #09 is open for registration!');
+    let flagged = loadJson(FLAGS_KEY, [
+      { name: 'Rohan K.', email: 'rohan.k@gmail.com', test: 'JEE Main Live Test #08', reason: '3 Tab Switches (Auto-Submitted)', time: '2h ago' },
+      { name: 'Vivek M.', email: 'vivek.m@gmail.com', test: 'SSC CGL Rapid Mock #14', reason: 'Screenshot Attempt (PrintScreen)', time: 'Yesterday' }
+    ]);
+
+    function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.remove('hidden'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.add('hidden'), 2200); }
+
+    function setRole(r) {
+      haptic(10); role = r;
+      document.querySelectorAll('.rb').forEach(b => {
+        const on = b.dataset.r === r;
+        b.className = `rb flex-1 py-1.5 rounded-full font-bold cursor-pointer ${on ? 'soft-raised main-text' : 'muted-text'}`;
+      });
+    }
+    function syncTheme() {
+      const sun = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
+      const moon = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
+      ['knob-gate','knob-app'].forEach((id,i)=>{ const el=document.getElementById(id); if(el){ el.innerHTML=isDark?moon:sun; el.style.transform=isDark?(i?'translateX(24px)':'translateX(28px)'):'translateX(0)'; } });
+      document.querySelectorAll('.tmbtn').forEach(b => {
+        const on = b.dataset.tm === themeMode;
+        b.className = `tmbtn flex-1 h-full rounded-full cursor-pointer font-bold ${on ? 'soft-raised main-text' : 'muted-text'}`;
+      });
+    }
+    function applyTheme() {
+      isDark = themeMode === 'dark' || (themeMode === 'system' && getSysDark());
+      document.documentElement.classList.toggle('theme-dark', isDark);
+      document.documentElement.classList.toggle('theme-light', !isDark);
+      syncTheme();
+    }
+    function setThemeMode(mode, ev) {
+      haptic(12);
+      themeMode = mode; safeSet('softprep_admin_theme', mode);
+      const nextDark = mode === 'dark' || (mode === 'system' && getSysDark());
+      const swap = () => { applyTheme(); ['knob-gate','knob-app'].forEach(id=>{const el=document.getElementById(id);if(el){el.classList.remove('theme-pop');void el.offsetWidth;el.classList.add('theme-pop');}}); };
+      if (nextDark !== isDark && document.startViewTransition && ev && typeof ev.clientX === 'number') {
+        try {
+          const x = ev.clientX, y = ev.clientY, r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+          document.startViewTransition(swap).ready.then(() => {
+            document.documentElement.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] }, { duration: 460, easing: 'cubic-bezier(.22,1,.36,1)', pseudoElement: '::view-transition-new(root)' });
+          }).catch(()=>{});
+        } catch { swap(); }
+      } else { swap(); }
+    }
+    function toggleTheme(ev) { setThemeMode(isDark ? 'light' : 'dark', ev); }
+    try { const mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)'); if (mq) { const cb = () => { if (themeMode === 'system') applyTheme(); }; mq.addEventListener ? mq.addEventListener('change', cb) : mq.addListener && mq.addListener(cb); } } catch {}
+
+    function _apiSync(path, method, body) {
+      try {
+        if (!/^https?:/.test(window.location.protocol)) return;
+        fetch(path, { method, headers: body ? { 'content-type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined }).catch(() => {});
+      } catch {}
+    }
+    async function hydrateApi() {
+      const st = document.getElementById('sync-status-desk');
+      const link = document.getElementById('open-student-link');
+      if (!/^https?:/.test(window.location.protocol)) {
+        if (st) st.innerHTML = `<span class="w-2 h-2 rounded-full" style="background:var(--warning)"></span><span>Local Preview Mode</span>`;
+        if (link) link.classList.add('hidden');
+        return;
+      }
+      try {
+        const [bRes, fRes] = await Promise.all([fetch('/api/bootstrap', { cache: 'no-store' }), fetch('/api/flags', { cache: 'no-store' })]);
+        if (bRes.ok) {
+          const b = await bRes.json();
+          if (Array.isArray(b.tests)) { published = b.tests; saveJson(TESTS_KEY, published); }
+          if (b.policy) { policy = { ...policy, ...b.policy }; saveJson(POLICY_KEY, policy); }
+          if (b.announcement) { announcement = b.announcement; safeSet(ANNOUNCE_KEY, announcement); }
+          apiOnline = true;
+        }
+        if (fRes.ok) {
+          const f = await fRes.json();
+          if (Array.isArray(f.flags) && f.flags.length) flagged = f.flags;
+        }
+        if (st) st.innerHTML = `<span class="w-2 h-2 rounded-full" style="background:var(--success)"></span><span>Bun + Hono Live DB</span>`;
+        if (!document.getElementById('studio').classList.contains('hidden')) render();
+      } catch {
+        if (st) st.innerHTML = `<span class="w-2 h-2 rounded-full" style="background:var(--warning)"></span><span>Offline (Local Cache)</span>`;
+      }
+    }
+
+    function loginAdmin() {
+      if (document.getElementById('adm-pin').value.trim() !== '2027') { toast('Invalid PIN (demo: 2027)'); return; }
+      haptic(18);
+      ['role-badge-mob','role-badge-desk'].forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent = role; });
+      document.getElementById('gate').classList.add('hidden');
+      document.getElementById('studio').classList.remove('hidden');
+      hydrateApi();
+      render();
+    }
+    function logoutAdmin() {
+      haptic(10);
+      document.getElementById('studio').classList.add('hidden');
+      document.getElementById('gate').classList.remove('hidden');
+    }
+    function setTab(t) { haptic(10); tab = t; render(); try { window.scrollTo(0, 0); } catch {} }
+
+    function detectDuplicates() {
+      const seen = new Set();
+      drafts.forEach(d => { const k = (d.q||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,35); d._dup = k.length>5 && seen.has(k); seen.add(k); });
+    }
+    function guessMime(n){ const e=(n.split('.').pop()||'').toLowerCase(); return e==='png'?'image/png':(e==='jpg'||e==='jpeg')?'image/jpeg':e==='webp'?'image/webp':e==='gif'?'image/gif':'application/octet-stream'; }
+    function toDataUrl(f){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(f); }); }
+    function bytesToUrl(b,m){ return new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.readAsDataURL(new Blob([b],{type:m})); }); }
+    async function inflateRaw(b){ if(typeof DecompressionStream==='undefined') throw new Error('Browser lacks DecompressionStream'); const ds=new DecompressionStream('deflate-raw'); const w=ds.writable.getWriter(); w.write(b); w.close(); return new Uint8Array(await new Response(ds.readable).arrayBuffer()); }
+    async function unzip(buf){
+      const d=new Uint8Array(buf), v=new DataView(buf); let eocd=-1;
+      for(let i=d.length-22;i>=Math.max(0,d.length-65558);i--) if(v.getUint32(i,true)===0x06054b50){eocd=i;break;}
+      if(eocd===-1) throw new Error('Invalid ZIP');
+      const cnt=v.getUint16(eocd+10,true); let o=v.getUint32(eocd+16,true); const td=new TextDecoder(); const out={};
+      for(let i=0;i<cnt;i++){
+        if(v.getUint32(o,true)!==0x02014b50) break;
+        const m=v.getUint16(o+10,true), cs=v.getUint32(o+20,true), nl=v.getUint16(o+28,true), xl=v.getUint16(o+30,true), cl=v.getUint16(o+32,true), lh=v.getUint32(o+42,true);
+        const name=td.decode(d.subarray(o+46,o+46+nl)); o+=46+nl+xl+cl;
+        if(name.endsWith('/')||name.includes('__MACOSX')) continue;
+        const ln=v.getUint16(lh+26,true), lx=v.getUint16(lh+28,true), raw=d.subarray(lh+30+ln+lx,lh+30+ln+lx+cs);
+        out[name]=m===0?raw:m===8?await inflateRaw(raw):raw;
+      }
+      return out;
+    }
+    function parseCsv(txt){
+      const rows=[]; let r=[], f='', q=false;
+      for(let i=0;i<txt.length;i++){ const c=txt[i]; if(c==='"'){if(q&&txt[i+1]==='"'){f+='"';i++;}else q=!q;} else if(c===','&&!q){r.push(f.trim());f='';} else if((c==='\n'||c==='\r')&&!q){if(c==='\r'&&txt[i+1]==='\n')i++;r.push(f.trim());if(r.some(Boolean))rows.push(r);r=[];f='';} else f+=c; }
+      r.push(f.trim()); if(r.some(Boolean))rows.push(r);
+      const start=/question|ques/i.test((rows[0]||[])[0]||'')?1:0;
+      return rows.slice(start).filter(x=>x.length>=5).map(x=>{ const a=(x[5]||'A').toUpperCase(); const idx='ABCD'.indexOf(a[0]); return { subj:x[6]||'General', q:x[0], img:null, opts:[x[1]||'A',x[2]||'B',x[3]||'C',x[4]||'D'], optImgs:[null,null,null,null], ans:idx>=0?idx:0, exp:x[7]||'Verified solution.' }; });
+    }
+    async function handleFiles(files) {
+      if (!files || !files.length) return;
+      statusMsg = 'Parsing uploaded package...'; render();
+      try {
+        const imgs = [], td = new TextDecoder();
+        for (const f of Array.from(files)) {
+          const ext = (f.name.split('.').pop()||'').toLowerCase();
+          if (ext === 'csv' || ext === 'tsv') drafts.push(...parseCsv(await f.text()));
+          else if (ext === 'xlsx') {
+            const entries = await unzip(await f.arrayBuffer());
+            const sk = Object.keys(entries).find(k=>/worksheets\/sheet\d+\.xml$/i.test(k));
+            const ssk = Object.keys(entries).find(k=>/sharedStrings\.xml$/i.test(k));
+            const ss = ssk ? [...td.decode(entries[ssk]).matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map(m=>m[1]) : [];
+            const xml = td.decode(entries[sk]);
+            const rows = [...xml.matchAll(/<row[^>]*>([\s\S]*?)<\/row>/g)].map(rm=>[...rm[1].matchAll(/<c([^>]*)>([\s\S]*?)<\/c>/g)].map(cm=>{ const vm=cm[2].match(/<v>([\s\S]*?)<\/v>/); const t=vm?vm[1]:''; return /t="s"/.test(cm[1])?(ss[+t]||''):t; }));
+            const start = /question/i.test((rows[0]||[])[0]||'')?1:0;
+            drafts.push(...rows.slice(start).filter(x=>x.length>=5).map(x=>({subj:x[6]||'General',q:x[0],img:null,opts:[x[1]||'A',x[2]||'B',x[3]||'C',x[4]||'D'],optImgs:[null,null,null,null],ans:Math.max(0,'ABCD'.indexOf((x[5]||'A')[0].toUpperCase())),exp:x[7]||'Verified.'})));
+          } else if (ext === 'zip') {
+            const entries = await unzip(await f.arrayBuffer());
+            const groups = {};
+            for (const [p, b] of Object.entries(entries)) {
+              const base = p.split('/').pop(), low = base.toLowerCase();
+              if (/\.(png|jpe?g|webp|gif)$/i.test(low)) {
+                const m = low.match(/(?:q|ques)?(\d+)(?:[_\-]?([a-d]|ans|sol))?/);
+                const k = m ? 'q'+m[1] : base;
+                groups[k] = groups[k] || { subj:'Photo Set', q:`Refer to ${base}:`, img:null, opts:['Option A','Option B','Option C','Option D'], optImgs:[null,null,null,null], ans:0, exp:'Verified.' };
+                const url = await bytesToUrl(b, guessMime(base));
+                const s = m && m[2];
+                if (s && 'abcd'.includes(s)) groups[k].optImgs['abcd'.indexOf(s)] = url;
+                else if (s==='ans'||s==='sol') groups[k].expImg = url;
+                else groups[k].img = url;
+              } else if (low.endsWith('.csv')) drafts.push(...parseCsv(td.decode(b)));
+            }
+            Object.values(groups).forEach(g=>drafts.push(g));
+          } else if (/\.(png|jpe?g|webp|gif)$/i.test(f.name)) imgs.push(f);
+        }
+        for (const img of imgs) drafts.push({ subj:'Photo Set', q:`Refer to ${img.name}:`, img: await toDataUrl(img), opts:['Option A','Option B','Option C','Option D'], optImgs:[null,null,null,null], ans:0, exp:'Verified.' });
+        detectDuplicates();
+        const dups = drafts.filter(d=>d._dup).length;
+        statusMsg = `Imported ${drafts.length} Qs${dups?` · ${dups} duplicate(s) flagged`:' · Zero duplicates!'}`;
+        tab = 'review'; toast(`Loaded ${drafts.length} questions!`);
+      } catch (e) { statusMsg = 'Error: ' + e.message; toast('Upload error'); }
+      render();
+    }
+
+    function insertSym(qi, sym) { drafts[qi].q = (drafts[qi].q || '') + ' ' + sym; render(); }
+    async function replaceImg(qi, oi, file) { if(!file)return; const u=await toDataUrl(file); if(oi===-1)drafts[qi].img=u; else drafts[qi].optImgs[oi]=u; toast('Photo attached!'); render(); }
+    function svgDiag(t, s){ return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="200" viewBox="0 0 600 200"><rect width="600" height="200" rx="18" fill="#F5F3EE"/><text x="22" y="30" font-family="Inter,sans-serif" font-size="14" font-weight="700" fill="#5E5B55">${t}</text>${s}</svg>`); }
+    function loadDemoZip() {
+      haptic(14);
+      meta = { title: 'Scheduled Live · Optics & Calculus Drill', exam: 'jee', cat: 'live', desc: 'Photo-based scheduled live mock with auto-fullscreen, randomized order, and proctoring enabled.', mins: 10, marks: 4, neg: 1, schedule: '2026-12-27T10:00', status: 'Live' };
+      drafts = [
+        { subj:'Physics', q:'Find equivalent focal length of the two lenses in contact (q1.png):', img: svgDiag('q1.png · Thin Lenses', `<line x1="60" y1="115" x2="540" y2="115" stroke="#999" stroke-dasharray="6 5" stroke-width="2"/><path d="M275 50 Q300 115 275 180 Q250 115 275 50 Z" fill="#EB5234" fill-opacity="0.2" stroke="#EB5234" stroke-width="2.5"/><path d="M325 50 Q350 115 325 180 Q300 115 325 50 Z" fill="#259467" fill-opacity="0.2" stroke="#259467" stroke-width="2.5"/><text x="225" y="194" font-size="12" font-weight="700" fill="#EB5234">f₁=+30cm</text><text x="322" y="194" font-size="12" font-weight="700" fill="#259467">f₂=+60cm</text>`), opts:['10 cm','15 cm','20 cm','30 cm'], optImgs:[null,null,null,null], ans:2, exp:'1/F = 1/30 + 1/60 ⇒ F = 20 cm.' },
+        { subj:'Maths', q:'Evaluate ∫₀² x² dx (shaded region in q2.png):', img: svgDiag('q2.png · Area Under Curve', `<line x1="120" y1="170" x2="480" y2="170" stroke="#444" stroke-width="2"/><path d="M180 170 Q260 155 340 55 L340 170 Z" fill="#EB5234" fill-opacity="0.22"/><path d="M180 170 Q260 155 340 55" fill="none" stroke="#EB5234" stroke-width="3"/>`), opts:['4/3','8/3','16/3','2'], optImgs:[null,null,null,null], ans:1, exp:'[x³/3]₀² = 8/3 sq. units.' }
+      ];
+      detectDuplicates(); tab='review'; statusMsg='Loaded 2 photo Qs · Zero duplicates!'; toast('Demo Photo ZIP ready!'); render();
+    }
+    function downloadCsvTemplate() {
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob(['question,option_a,option_b,option_c,option_d,answer,subject,explanation\n"SI unit of charge:",Volt,Coulomb,Ohm,Watt,B,Physics,"Coulomb"'],{type:'text/csv'}));
+      a.download='softprep_template.csv'; a.click(); toast('Template downloaded!');
+    }
+    function publish() {
+      if (!drafts.length) { toast('Add at least 1 question'); return; }
+      haptic(20);
+      const item = { id:'adm-'+Date.now(), exam:meta.exam, cat:meta.cat, catLabel:meta.cat==='live'?'LIVE':meta.cat==='pyq'?'PYQ':meta.cat==='sectional'?'DRILL':'FULL MOCK', title:meta.title||'Admin Test', desc:meta.desc, schedule:meta.schedule, status:meta.status, diff:'Admin Set', attempts:'New', mins:Math.max(1,parseInt(meta.mins,10)||15), marks:drafts.length*(parseInt(meta.marks,10)||4), tag:`Admin · ${drafts.length} Qs`, isCustom:true, qs:drafts.map(d=>({...d,opts:[...d.opts],optImgs:[...(d.optImgs||[null,null,null,null])]})) };
+      published.unshift(item); saveJson(TESTS_KEY, published); _apiSync('/api/tests', 'POST', item); drafts=[]; statusMsg=''; tab='manage'; toast('Published & synced to Student App!'); render();
+    }
+    function deletePublished(i) {
+      const t = published[i];
+      published.splice(i, 1); saveJson(TESTS_KEY, published);
+      if (t && t.id) _apiSync('/api/tests/' + encodeURIComponent(t.id), 'DELETE');
+      toast('Deleted test'); render();
+    }
+    function togglePolicy(k) {
+      haptic(10);
+      policy[k] = !policy[k]; saveJson(POLICY_KEY, policy); _apiSync('/api/policy', 'PUT', policy);
+      toast('Policy updated!'); render();
+    }
+    function setPolicyLimit(v) {
+      policy.tabSwitchLimit = parseInt(v, 10); saveJson(POLICY_KEY, policy); _apiSync('/api/policy', 'PUT', policy);
+      toast('Limit saved!'); render();
+    }
+    function broadcast() {
+      haptic(14);
+      const val = document.getElementById('ann-txt').value.trim();
+      announcement = val; safeSet(ANNOUNCE_KEY, val); _apiSync('/api/announcement', 'PUT', { announcement: val });
+      toast('Announcement broadcasted live!');
+    }
+    function exportReportCsv() {
+      const csv = 'Student,Email,Test,Violation,Time\n' + flagged.map(f=>`"${f.name}","${f.email}","${f.test}","${f.reason}","${f.time}"`).join('\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download = 'flagged_students_report.csv'; a.click(); toast('CSV Report exported!');
+    }
+
+    function render() {
+      // Desktop Sidebar & Top Bar
+      const curMeta = NAV_META.find(x => x[0] === tab) || NAV_META[0];
+      const dt = document.getElementById('desk-title'), ds = document.getElementById('desk-sub'), da = document.getElementById('desk-actions');
+      if (dt) dt.textContent = curMeta[2];
+      if (ds) ds.textContent = curMeta[3];
+      if (da) {
+        if (tab === 'import') da.innerHTML = `<button onclick="downloadCsvTemplate()" class="soft-raised soft-tap px-4 py-2 rounded-full text-[12px] font-bold main-text cursor-pointer">Sample CSV</button><button onclick="loadDemoZip()" class="px-4 py-2 rounded-full text-[12px] font-extrabold text-white cursor-pointer soft-tap" style="background:var(--accent)">Load Demo Photo ZIP</button>`;
+        else if (tab === 'review') da.innerHTML = `<button onclick="publish()" class="px-5 py-2.5 rounded-full text-[12.5px] font-extrabold text-white cursor-pointer soft-tap" style="background:var(--accent)">Publish ${drafts.length} Qs →</button>`;
+        else if (tab === 'reports') da.innerHTML = `<button onclick="exportReportCsv()" class="soft-raised soft-tap px-4 py-2 rounded-full text-[12px] font-bold main-text cursor-pointer">Export CSV Report</button>`;
+        else da.innerHTML = '';
+      }
+      document.querySelectorAll('.dnav').forEach(b => {
+        const k = b.dataset.t, on = k === tab, m = NAV_META.find(x => x[0] === k);
+        b.className = `dnav w-full px-3.5 py-2.5 rounded-[16px] flex items-center gap-3 text-[13px] cursor-pointer text-left transition-all ${on ? 'soft-well font-extrabold main-text' : 'sub-text font-semibold hover:opacity-90'}`;
+        b.style.color = on ? 'var(--accent)' : '';
+        b.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="${on?'var(--accent)':'var(--muted)'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0">${m[4]}</svg><span class="flex-1">${m[1]}</span>${k==='review'&&drafts.length?`<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold text-white" style="background:var(--accent)">${drafts.length}</span>`:''}`;
+      });
+
+      // KPI Strip
+      document.getElementById('kpis').innerHTML = `
+        <div class="soft-card rounded-[24px] py-4 px-3"><div class="text-[22px] font-extrabold main-text">${published.length}</div><div class="text-[11px] muted-text">Published Tests</div></div>
+        <div class="soft-card rounded-[24px] py-4 px-3 hidden lg:block"><div class="text-[22px] font-extrabold warning-text">${drafts.length}</div><div class="text-[11px] muted-text">Draft Questions</div></div>
+        <div class="soft-card rounded-[24px] py-4 px-3"><div class="text-[22px] font-extrabold accent-text">${flagged.length}</div><div class="text-[11px] muted-text">Flagged Alerts</div></div>
+        <div class="soft-card rounded-[24px] py-4 px-3"><div class="text-[22px] font-extrabold success-text">${policy.shuffleQuestions?'ON':'OFF'}</div><div class="text-[11px] muted-text">Random Shuffle</div></div>`;
+
+      // Mobile tabs
+      document.querySelectorAll('.stab').forEach(b => {
+        const k=b.dataset.t, on=k===tab;
+        if (k==='review') b.textContent=`Review (${drafts.length})`;
+        b.className = `stab flex-1 h-full rounded-full text-[11.5px] cursor-pointer whitespace-nowrap px-2.5 transition-all ${on?'soft-raised font-extrabold main-text':'muted-text font-semibold'}`;
+      });
+
+      const panel = document.getElementById('panel');
+
+      if (tab === 'import') {
+        panel.innerHTML = `<div class="desk-2col">
+          <div class="space-y-4">
+            <label class="block soft-card rounded-[30px] p-9 text-center cursor-pointer" style="border:2px dashed var(--divider)" ondragover="event.preventDefault();this.style.borderColor='var(--accent)'" ondragleave="this.style.borderColor='var(--divider)'" ondrop="event.preventDefault();this.style.borderColor='var(--divider)';handleFiles(event.dataTransfer.files);">
+              <input type="file" accept=".zip,.xlsx,.csv,.tsv,image/*" multiple class="hidden" onchange="handleFiles(this.files);this.value='';" />
+              <div class="soft-well w-16 h-16 rounded-full mx-auto flex items-center justify-center mb-4"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg></div>
+              <h2 class="text-[18px] font-extrabold main-text">Drop .ZIP Photos, .XLSX or .CSV</h2>
+              <p class="text-[12.5px] sub-text mt-1.5 max-w-[360px] mx-auto leading-relaxed">Auto-pairs q1.png / q1_a..d.png diagrams, flags duplicate questions, and reads answer keys in one click.</p>
+              <div class="flex flex-wrap justify-center gap-2 mt-4">
+                ${['.ZIP Photo Pack','.XLSX Excel','.CSV Sheet','.PNG / .JPG'].map(x=>`<span class="soft-well px-3 py-1 rounded-full text-[11px] font-bold sub-text">${x}</span>`).join('')}
+              </div>
+            </label>
+            ${statusMsg?`<div class="soft-well rounded-[18px] px-4 py-3 text-[12.5px] font-bold main-text">${statusMsg}</div>`:''}
+            <div class="grid grid-cols-2 gap-3 lg:hidden">
+              <button onclick="loadDemoZip()" class="soft-raised soft-tap py-3 rounded-[20px] text-[12.5px] font-extrabold accent-text cursor-pointer">Load Demo Photo ZIP</button>
+              <button onclick="downloadCsvTemplate()" class="soft-raised soft-tap py-3 rounded-[20px] text-[12.5px] font-bold main-text cursor-pointer">Sample CSV Template</button>
+            </div>
+          </div>
+          <div class="soft-card rounded-[28px] p-5 space-y-3.5">
+            <h3 class="text-[15.5px] font-extrabold main-text">Smart ZIP Naming Guide</h3>
+            <div class="soft-well rounded-[18px] p-4 text-[12px] sub-text leading-relaxed space-y-2">
+              <div><strong class="main-text">q1.png, q2.jpg</strong> → Question diagram photo</div>
+              <div><strong class="main-text">q1_a.png .. q1_d.png</strong> → Option A–D image tiles</div>
+              <div><strong class="main-text">q1_ans.png</strong> → Verified solution image</div>
+              <div><strong class="main-text">answers.csv / .xlsx</strong> → Auto-select A–D key</div>
+              <div class="muted-text pt-1">Random image filenames work too — tap A/B/C/D inside Review Drafts.</div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 text-[11.5px]">
+              <div class="soft-well rounded-[16px] p-3"><div class="font-extrabold main-text">Duplicate Guard</div><div class="muted-text mt-0.5">Auto-flags repeated Qs</div></div>
+              <div class="soft-well rounded-[16px] p-3"><div class="font-extrabold main-text">Math Toolbar</div><div class="muted-text mt-0.5">∫ ∑ √ x² α β θ π Ω</div></div>
+            </div>
+          </div>
+        </div>`;
+      } else if (tab === 'review') {
+        panel.innerHTML = `
+          <div class="soft-card rounded-[28px] p-5 space-y-3.5">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+              <div class="soft-input rounded-[16px] px-3.5 py-2 lg:col-span-2"><div class="text-[10px] muted-text">Test Title</div><input value="${meta.title.replace(/"/g,'&quot;')}" oninput="meta.title=this.value" class="w-full bg-transparent outline-none text-[14px] font-bold main-text"/></div>
+              <div class="soft-input rounded-[16px] px-3.5 py-2"><div class="text-[10px] muted-text">Schedule Window</div><input type="datetime-local" value="${meta.schedule}" oninput="meta.schedule=this.value" class="w-full bg-transparent outline-none text-[12px] font-bold main-text"/></div>
+            </div>
+            <div class="soft-input rounded-[16px] px-3.5 py-2"><div class="text-[10px] muted-text">Pre-Test Description</div><textarea rows="2" oninput="meta.desc=this.value" class="w-full bg-transparent outline-none text-[12.5px] sub-text resize-none">${meta.desc}</textarea></div>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <div class="soft-input rounded-[14px] px-3 py-1.5"><div class="text-[10px] muted-text">Cohort</div><select onchange="meta.exam=this.value" class="w-full bg-transparent outline-none text-[12px] font-bold main-text">${['jee','neet','ssc','upsc'].map(e=>`<option value="${e}" ${meta.exam===e?'selected':''} style="color:#111">${e.toUpperCase()}</option>`).join('')}</select></div>
+              <div class="soft-input rounded-[14px] px-3 py-1.5"><div class="text-[10px] muted-text">Type</div><select onchange="meta.cat=this.value" class="w-full bg-transparent outline-none text-[12px] font-bold main-text">${[['full','Mock'],['live','Live'],['sectional','Drill'],['pyq','PYQ']].map(([k,l])=>`<option value="${k}" ${meta.cat===k?'selected':''} style="color:#111">${l}</option>`).join('')}</select></div>
+              <div class="soft-input rounded-[14px] px-3 py-1.5"><div class="text-[10px] muted-text">Status</div><select onchange="meta.status=this.value" class="w-full bg-transparent outline-none text-[12px] font-bold main-text">${['Live','Scheduled','Draft'].map(s=>`<option value="${s}" ${meta.status===s?'selected':''} style="color:#111">${s}</option>`).join('')}</select></div>
+              <div class="soft-input rounded-[14px] px-3 py-1.5"><div class="text-[10px] muted-text">Minutes</div><input type="number" min="1" value="${meta.mins}" oninput="meta.mins=this.value" class="w-full bg-transparent outline-none text-[12.5px] font-bold main-text"/></div>
+            </div>
+            <button onclick="publish()" class="w-full py-3.5 rounded-full text-[13.5px] font-extrabold text-white cursor-pointer soft-tap lg:hidden" style="background:var(--accent)">Publish ${drafts.length} Qs to Student App →</button>
+          </div>
+          <div class="desk-cards">
+            ${drafts.map((d,qi)=>`<div class="soft-card rounded-[26px] p-4 space-y-2.5" style="${d._dup?'border:2px solid var(--warning)':''}">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold accent-text" style="background:var(--accent-soft)">Q${qi+1} · ${d.subj}</span>${d._dup?`<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold warning-text" style="background:var(--warning-soft)">DUPLICATE</span>`:''}</div>
+                <div class="flex gap-1.5">
+                  <label class="soft-raised px-2.5 py-1 rounded-full text-[11px] font-bold sub-text cursor-pointer"><input type="file" accept="image/*" class="hidden" onchange="replaceImg(${qi},-1,this.files[0])"/>${d.img?'Replace':'+ Photo'}</label>
+                  <button onclick="drafts.splice(${qi},1);detectDuplicates();render()" class="soft-raised px-2.5 py-1 rounded-full text-[11px] font-bold muted-text cursor-pointer">Del</button>
+                </div>
+              </div>
+              ${d.img?`<img src="${d.img}" class="w-full rounded-[16px] max-h-[190px] object-contain" style="background:#F5F3EE"/>`:''}
+              <div class="flex gap-1 overflow-x-auto no-sb pb-0.5">${MATH_SYMS.map(s=>`<button onclick="insertSym(${qi},'${s}')" class="soft-well px-2 py-1 rounded-[8px] text-[11.5px] font-bold main-text shrink-0 cursor-pointer">${s}</button>`).join('')}</div>
+              <textarea rows="2" oninput="drafts[${qi}].q=this.value" class="soft-input w-full rounded-[16px] px-3 py-2 text-[13px] font-semibold main-text outline-none resize-none">${d.q}</textarea>
+              <div class="grid grid-cols-2 gap-2">${d.opts.map((o,oi)=>{const on=d.ans===oi; return `<div class="rounded-[15px] p-2 ${on?'soft-well':'soft-raised'}" style="border:${on?'1.5px solid var(--success)':'1px solid var(--border)'}"><div class="flex items-center gap-1.5"><button onclick="drafts[${qi}].ans=${oi};render()" class="w-6 h-6 rounded-full text-[11px] font-extrabold shrink-0 cursor-pointer" style="background:${on?'var(--success)':'var(--recessed)'};color:${on?'#fff':'var(--text-2)'}">${String.fromCharCode(65+oi)}</button><input value="${String(o).replace(/"/g,'&quot;')}" oninput="drafts[${qi}].opts[${oi}]=this.value" class="w-full bg-transparent outline-none text-[11.5px] font-semibold main-text min-w-0"/></div></div>`;}).join('')}</div>
+            </div>`).join('') || `<div class="soft-card rounded-[26px] p-10 text-center muted-text text-[13.5px] col-span-full">No drafts yet. Upload a .ZIP/.XLSX or click <strong>Load Demo Photo ZIP</strong>.</div>`}
+          </div>`;
+      } else if (tab === 'policy') {
+        panel.innerHTML = `<div class="desk-2col">
+          <div class="soft-card rounded-[28px] p-5 space-y-3">
+            <div><h3 class="text-[16px] font-extrabold main-text">Anti-Cheat & Proctoring Policy</h3><p class="text-[12px] muted-text">Synced live with Student App exam engine</p></div>
+            ${[
+              ['autoFullscreen','Auto-Fullscreen Mode','Forces distraction-free fullscreen on start'],
+              ['blockScreenshots','Screenshot / Screen-Record Block','Privacy shield on web + FLAG_SECURE (Android) / UIScreen (iOS)'],
+              ['disableCopy','Disable Copy & Right-Click','Prevents text selection & DevTools shortcuts'],
+              ['watermark','Student Watermark Overlay','Subtle diagonal email watermark behind questions'],
+              ['shuffleQuestions','Randomize Question Order','Every student receives a shuffled sequence'],
+            ].map(([k,t,s])=>`<div class="flex items-center justify-between py-2.5 border-b divider-line gap-3">
+              <div class="text-left"><div class="text-[13.5px] font-bold main-text">${t}</div><div class="text-[11px] muted-text">${s}</div></div>
+              <button onclick="togglePolicy('${k}')" class="soft-switch ${policy[k]?'on':''}" aria-label="Toggle ${t}"><span class="knob"></span></button>
+            </div>`).join('')}
+            <div class="flex items-center justify-between pt-2">
+              <div><div class="text-[13.5px] font-bold main-text">Tab-Switch Auto-Submit Limit</div><div class="text-[11px] muted-text">Violations before forced submit</div></div>
+              <select onchange="setPolicyLimit(this.value)" class="soft-input rounded-full px-3.5 py-2 text-[12px] font-extrabold main-text outline-none">${[1,2,3,5].map(n=>`<option value="${n}" ${policy.tabSwitchLimit===n?'selected':''} style="color:#111">${n} warning${n===1?'':'s'}</option>`).join('')}</select>
+            </div>
+          </div>
+          <div class="soft-card rounded-[28px] p-5 space-y-3">
+            <h3 class="text-[15.5px] font-extrabold main-text">Platform Enforcement Matrix</h3>
+            <div class="space-y-2.5 text-[12px]">
+              <div class="soft-well rounded-[16px] p-3.5"><div class="font-extrabold main-text">Android App</div><div class="sub-text mt-0.5">OS-level <code>FLAG_SECURE</code> blocks screenshots & screen recordings completely.</div></div>
+              <div class="soft-well rounded-[16px] p-3.5"><div class="font-extrabold main-text">iOS App</div><div class="sub-text mt-0.5"><code>UIScreen.capturedDidChangeNotification</code> blurs screen during capture.</div></div>
+              <div class="soft-well rounded-[16px] p-3.5"><div class="font-extrabold main-text">Desktop & Mobile Web</div><div class="sub-text mt-0.5">Fullscreen lock, blur shield, copy/right-click block & watermark active.</div></div>
+            </div>
+          </div>
+        </div>`;
+      } else if (tab === 'reports') {
+        panel.innerHTML = `
+          <div class="soft-card rounded-[28px] p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-[15.5px] font-extrabold main-text">Live Student Broadcast</h3>
+                <p class="text-[12px] muted-text">Displayed at the top of every Student Home screen instantly.</p>
+              </div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input id="ann-txt" value="${announcement.replace(/"/g,'&quot;')}" class="soft-input flex-1 rounded-full px-4 py-2.5 text-[13px] font-semibold main-text outline-none"/>
+              <button onclick="broadcast()" class="px-6 py-2.5 rounded-full text-[12.5px] font-extrabold text-white cursor-pointer soft-tap shrink-0" style="background:var(--accent)">Send Live →</button>
+            </div>
+          </div>
+          <div class="soft-card rounded-[28px] p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-[15.5px] font-extrabold main-text">Flagged Cheating Alerts (${flagged.length})</h3>
+              <button onclick="exportReportCsv()" class="soft-raised px-3.5 py-1.5 rounded-full text-[11.5px] font-bold main-text cursor-pointer lg:hidden">Export CSV</button>
+            </div>
+            <!-- Desktop Full Data Table -->
+            <div class="reports-table-wrap overflow-x-auto">
+              <table class="w-full text-left text-[13px] border-collapse">
+                <thead>
+                  <tr class="text-[11px] font-extrabold muted-text uppercase border-b divider-line">
+                    <th class="py-2.5 pr-4">Student</th><th class="py-2.5 pr-4">Email</th><th class="py-2.5 pr-4">Exam</th><th class="py-2.5 pr-4">Violation</th><th class="py-2.5 text-right">When</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${flagged.map(f=>`<tr class="border-b divider-line last:border-b-0">
+                    <td class="py-3 pr-4 font-bold main-text">${f.name}</td>
+                    <td class="py-3 pr-4 sub-text">${f.email}</td>
+                    <td class="py-3 pr-4 sub-text">${f.test}</td>
+                    <td class="py-3 pr-4"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold accent-text" style="background:var(--accent-soft)">${f.reason}</span></td>
+                    <td class="py-3 text-right muted-text whitespace-nowrap">${f.time}</td>
+                  </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+            <!-- Mobile Card List -->
+            <div class="reports-cards-wrap">
+              ${flagged.map(f=>`<div class="soft-well rounded-[18px] p-3 flex items-center justify-between gap-2">
+                <div class="min-w-0"><div class="text-[13px] font-bold main-text truncate">${f.name} · <span class="muted-text font-medium">${f.test}</span></div><div class="text-[11px] accent-text font-semibold">${f.reason}</div></div>
+                <span class="text-[10.5px] muted-text shrink-0">${f.time}</span>
+              </div>`).join('')}
+            </div>
+          </div>`;
+      } else {
+        panel.innerHTML = published.length
+          ? `<div class="desk-cards desk-pub-grid">${published.map((t,i)=>`<div class="soft-card rounded-[24px] p-4 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold accent-text" style="background:var(--accent-soft)">${t.status||'LIVE'}</span>
+                  <span class="text-[11px] muted-text font-semibold">${t.exam.toUpperCase()} · ${t.qs.length} Qs · ${t.mins}m</span>
+                </div>
+                <div class="text-[15px] font-extrabold main-text leading-snug">${t.title}</div>
+                <div class="text-[11.5px] muted-text mt-1">${t.schedule ? 'Scheduled: ' + t.schedule.replace('T',' ') : 'Instant access'}</div>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t divider-line">
+                <span class="text-[11px] font-bold success-text">Synced Live ✓</span>
+                ${role==='Super Admin'?`<button onclick="deletePublished(${i})" class="soft-raised px-3 py-1.5 rounded-full text-[11px] font-bold accent-text cursor-pointer">Delete</button>`:''}
+              </div>
+            </div>`).join('')}</div>`
+          : `<div class="soft-card rounded-[28px] p-10 text-center space-y-2"><div class="text-[15px] font-extrabold main-text">No custom tests published yet</div><p class="text-[12.5px] muted-text">Import a .ZIP, .XLSX, or CSV from the Import Bulk tab to publish live.</p></div>`;
+      }
+    }
+    setRole('Super Admin'); syncTheme();
+  </script>
+</body>
+</html>
